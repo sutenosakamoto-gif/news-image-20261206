@@ -206,7 +206,13 @@ def sc_hemicycle(d, w, h):
             a = math.pi * (i + 0.5) / cnt
             x = cx + r * 1.55 * math.cos(a)
             y = cy - r * 0.92 * math.sin(a)
-            colr = cols[0] if k < 48 else (cols[1] if k < 101 else cols[2])
+            # Decorative weave only - the per-bloc seat split is NOT
+            # encoded (SOURCES: outlets differ on bloc counts; the page
+            # states 120 seats + 61 to win only). A repeating 7-dot
+            # pattern interleaves all three colours along every arc
+            # (longest same-colour run: 2 dots), so no contiguous bloc,
+            # and no bloc size, can be read off the dots.
+            colr = cols[(0, 1, 0, 2, 1, 2, 0)[k % 7]]
             d.ellipse([x - dr, y - dr, x + dr, y + dr], fill=colr + (255,))
             k += 1
 
@@ -270,10 +276,14 @@ def sc_sea_search(d, w, h):
 
 def sc_rate(d, w, h):
     # Chart occupies the left two-thirds; value labels sit clear of the
-    # card badge (top-left) and certainty pill (top-right).
+    # card badge (top-left) and certainty pill (top-right). Both value
+    # labels are anchored ABOVE their own plateau, on the same side, so
+    # the label heights agree with the line: the higher rate's label
+    # sits higher. (Repair 2026-12-06: the 1.50% label previously sat
+    # below its plateau, under the 1.25% label, inverting the hike.)
     d.rectangle([0, 0, w, h], fill=(252, 252, 250, 255))
     x0, x1 = w * 0.06, w * 0.62
-    d.text((w * 0.34, 1), "RATE, %", font=F(SANS, 8), fill=GREY + (255,))
+    d.text((w * 0.15, 1), "RATE, %", font=F(SANS, 8), fill=GREY + (255,))
     base = h * 0.90
     d.line([x0, base, x1, base], fill=INK + (255,), width=2)
     y1 = base - h * 0.25
@@ -284,7 +294,7 @@ def sc_rate(d, w, h):
               fill=NAVY + (255,))
     d.text((w * 0.16, y1 - 13), "1.25%", font=F(SANSB, 11),
            fill=INK + (255,))
-    d.text((w * 0.65, y2 + 6), "1.50%", font=F(SANSB, 11),
+    d.text((w * 0.40, y2 - 13), "1.50%", font=F(SANSB, 11),
            fill=RED + (255,))
 
 
@@ -467,8 +477,8 @@ MAP_RUNS = {
     10: [(15, 19), (54, 20), (71, 10), (81, 8), (89, 16), (106, 2)],
     11: [(16, 9), (52, 24), (72, 9), (82, 12), (94, 12)],
     12: [(17, 7), (51, 25), (73, 7), (83, 9), (93, 7)],
-    13: [(19, 8), (51, 24), (84, 6), (94, 6), (102, 3)],
-    14: [(22, 5), (50, 25), (86, 3), (94, 5), (103, 2)],
+    13: [(19, 8), (51, 22), (73, 7), (84, 6), (94, 6), (102, 3)],
+    14: [(22, 5), (50, 23), (74, 6), (86, 3), (94, 5), (103, 2)],
     15: [(34, 9), (49, 24), (93, 4), (100, 4)],
     16: [(33, 11), (50, 20), (92, 6), (101, 6)],
     17: [(34, 12), (52, 16), (91, 8), (102, 7)],
@@ -479,13 +489,19 @@ MAP_RUNS = {
     22: [(37, 9), (57, 10), (97, 14)],
     23: [(37, 7), (58, 8), (99, 12)],
     24: [(37, 6), (102, 8), (116, 3)],
-    25: [(36, 5), (115, 4)],
-    26: [(36, 3), (114, 3)],
+    25: [(36, 5), (98, 13), (115, 4)],
+    26: [(36, 3), (115, 4)],
     27: [(36, 3)],
 }
 MAP_COLS, MAP_ROWS_N = 120, 36
-PIN_OFFSETS = {1: (6, 10), 4: (-14, 8), 8: (16, -4), 9: (16, -10),
-               12: (-24, 14)}
+# Leader-line offsets (px) for pins whose true positions collide at
+# this map scale (the Levant + Gulf cluster, and Kyiv above it). Kept
+# small and in the geographically honest direction, so each displaced
+# pin still sits over its own landmass, with the leader line drawn to
+# the true point. (Repair 2026-12-06: the old offsets moved pins off
+# their geography - Abu Dhabi sat ~13 deg west, over Africa.)
+PIN_OFFSETS = {1: (-4, -4), 4: (1, 6), 5: (-13, -9), 8: (18, -10),
+               9: (-15, -2), 12: (5, -7)}
 
 
 def draw_map(td, box):

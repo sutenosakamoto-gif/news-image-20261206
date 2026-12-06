@@ -113,7 +113,7 @@ FEATURED = [
          place="Delhi", pin=(77.2, 28.6)),
 ]
 
-# ALSO briefs 14-32: (n, region label, region key for floor count, text,
+# ALSO briefs 14-31: (n, region label, region key for floor count, text,
 # certainty, source). Region keys: EUROPE ASIA MIDEAST NAMERICA
 # LATAM AFRICA OCEANIA.
 BRIEFS = [
